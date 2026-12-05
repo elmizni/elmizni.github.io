@@ -725,16 +725,20 @@ OV.querySelector('.xb').onclick = popView;
 (function () {
   var top = OV.querySelector('.ds-top'), sy = null, dy = 0;
   top.addEventListener('touchstart', function (e) { sy = e.touches[0].clientY; dy = 0; DS.classList.add('drag') }, { passive: true });
-  top.addEventListener('touchmove', function (e) { if (sy == null) return; dy = Math.max(0, e.touches[0].clientY - sy); DS.style.transform = 'translateY(' + dy + 'px)' }, { passive: true });
+  top.addEventListener('touchmove', function (e) { if (sy == null || DOCK()) return; dy = Math.max(0, e.touches[0].clientY - sy); DS.style.transform = 'translateY(' + dy + 'px)' }, { passive: true });
   top.addEventListener('touchend', function () { DS.classList.remove('drag'); DS.style.transform = ''; if (dy > 90) popView(); sy = null });
 })();
 function openSheet(k) {
   if (!SHEETS[k]) return;
   var was = CUR; CUR = k;
   if (was !== k) DSB.innerHTML = '';
-  if (!was) { DSB.scrollTop = 0; OV.classList.add('on'); pushView(function () { OV.classList.remove('on'); CUR = null; setTimeout(function () { if (!CUR) DSB.innerHTML = '' }, 420) }) }
-  loadHistory(); loadFC(); renderSheet();
+  if (!was) { DSB.scrollTop = 0; OV.classList.add('on'); pushView(function () { OV.classList.remove('on'); CUR = null; markSel(); setTimeout(function () { if (!CUR) DSB.innerHTML = '' }, 420) }) }
+  else if (was !== k) DSB.scrollTop = 0;
+  loadHistory(); loadFC(); renderSheet(); markSel();
 }
+/* two panes on the open iPhone Duo held sideways (and iPads, computers): history on the right, details over it */
+function DOCK() { return document.documentElement.classList.contains('dock') }
+function markSel() { var on = DOCK() && CUR; document.querySelectorAll('[data-open]').forEach(function (e) { e.classList.toggle('sel', !!on && e.getAttribute('data-open') === CUR) }) }
 function renderSheet() {
   if (!CUR) return; var s = SHEETS[CUR], name = CUR === 'grid' ? gName() : s[0], col = CUR === 'grid' && A.live.gen ? C.gen : s[1];
   DST.innerHTML = '<i style="color:' + col + '"></i>' + name;
@@ -759,9 +763,16 @@ HV.addEventListener('click', function (e) {
 });
 function openHistory(focus) {
   HVS.end = todayK(); HVS.focus = focus || null; HVB.innerHTML = '';
-  if (!HVS.open) { HVS.open = true; HV.classList.add('on'); HV.querySelector('.hv-b').scrollTop = 0; pushView(function () { HV.classList.remove('on'); HVS.open = false }) }
+  if (DOCK()) { if (CUR) popView(); HVS.open = true; HV.classList.add('on') }
+  else if (!HVS.open) { HVS.open = true; HVS.pushed = true; HV.classList.add('on'); HV.querySelector('.hv-b').scrollTop = 0; pushView(function () { HVS.pushed = false; if (DOCK()) return; HV.classList.remove('on'); HVS.open = false }) }
   loadHistory(); loadFC(); renderHV(true);
 }
+function applyDock() {
+  if (DOCK()) { if (!HVS.open) { HVS.open = true; HV.classList.add('on'); HVS.end = todayK(); HVB.innerHTML = ''; HV.querySelector('.hv-b').scrollTop = 0 } loadHistory(); loadFC(); renderHV(true) }
+  else if (HVS.open && !HVS.pushed) { HV.classList.remove('on'); HVS.open = false }
+  markSel();
+}
+if (window.__dockMQ) { if (window.__dockMQ.addEventListener) window.__dockMQ.addEventListener('change', applyDock); else window.__dockMQ.addListener(applyDock) }
 
 function period() {
   var r = HVS.r, e = HVS.end || todayK(), t = todayK(), P = { r: r }, p = kp(e), i;
@@ -979,5 +990,6 @@ if (A.isDemo()) setTimeout(loadHistory, 300);
 setTimeout(function () { loadHistory(); loadFC() }, 2500);
 setInterval(function () { if (document.visibilityState === 'visible') loadHistory() }, 15 * 60e3);
 renderCard();
+if (DOCK()) applyDock();
 window.SOLAR_MORE = { openSheet: openSheet, openHistory: openHistory, H: H, refresh: refresh };
 })();

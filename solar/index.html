@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="more.css?v=2">
+<link rel="stylesheet" href="more.css?v=3">
 <title>Solar Home</title>
 <style>
 :root{--ink:#fff;--ink-2:rgba(255,255,255,.78);--ink-3:rgba(255,255,255,.5);
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:36% 50%;transition:opacity 2.5s linear}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(6,9,14,.55) 0,rgba(6,9,14,0) 26%,rgba(6,9,14,0) 50%,rgba(11,15,21,.85) 86%,var(--bg) 100%)}
-#gl{position:absolute;top:0;left:36%;height:100%;aspect-ratio:16/9;transform:translateX(-36%);opacity:0;transition:opacity 1.5s ease}
+#gl{position:absolute;top:50%;left:36%;height:100%;aspect-ratio:16/9;transform:translate(-36%,-50%);opacity:0;transition:opacity 1.5s ease}
 .live #gl{opacity:1}
 .live #rain{display:none}
 #rain{position:absolute;inset:0;opacity:0;transition:opacity 3s;pointer-events:none;z-index:1;
@@ -90,7 +90,67 @@ main{padding:0 14px calc(var(--sb) + 24px);max-width:640px;margin:0 auto}
 .btn{flex:1;padding:14px;border-radius:14px;font-size:16px;font-weight:600;background:rgba(255,255,255,.1)}
 .btn.pri{background:var(--batt);color:#06210f}
 .err{color:#ff9d6b;font-size:13.5px;margin-top:10px;min-height:18px}
+
+/* ===== screen shapes: iPhone Duo (closed, open, sideways, half-folded), split view, other phones ===== */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--split-l:50%;--split-r:50%}
+.top{padding-left:max(18px,var(--sl));padding-right:max(18px,var(--sr))}
+.head{left:max(20px,var(--sl))}
+.tile.sel{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.34)}
+.nd.sel circle.ring{fill:#222b38}
+
+/* short, wide phone screens (Duo closed, split view, small iPhones): a shorter photo so the live numbers are on the first screen */
+@media (max-width:599px) and (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1){
+  .hero{height:calc(var(--st) + max(190px,34vh));min-height:0}
+  .wx .t{font-size:38px} .wx svg{width:32px;height:32px} .wx .c{font-size:13px}
+  .head{bottom:12px} .head h1{font-size:27px} .head p{font-size:14.5px;margin-top:3px}
+  .flow svg{max-height:min(220px,34vh);margin:0 auto}
+  .tile{min-height:0;padding:12px 13px 13px} .tile .val{font-size:27px;margin-top:6px}
+}
+
+/* Duo open and upright, iPad portrait: photo on top, diagram and boxes side by side */
+@media (min-width:600px) and (max-aspect-ratio:5/4){
+  .hero{height:calc(var(--st) + min(42vh,560px));min-height:320px}
+  .head h1{font-size:36px} .head p{font-size:17px}
+  main{max-width:880px;padding:0 18px calc(var(--sb) + 24px);display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:stretch}
+  main>.banner,main>#hcard,main>.foot{grid-column:1/-1}
+  .flow{grid-column:1;margin:0;display:flex;align-items:center} .tiles{grid-column:2}
+}
+
+/* sideways on a phone (Duo closed and turned, any iPhone in landscape): photo on the left, numbers on the right */
+@media (min-aspect-ratio:5/4) and (max-height:520px){
+  body{display:grid;grid-template-columns:45% 1fr;align-items:start}
+  .hero{position:sticky;top:0;height:100vh;height:100dvh;min-height:0}
+  .top{padding-right:14px} .pill{padding:6px 10px;font-size:12px}
+  .wx .t{font-size:34px} .wx svg{width:30px;height:30px} .wx .c{font-size:12.5px}
+  .head h1{font-size:24px} .head p{font-size:14px;margin-top:3px}
+  main{max-width:none;width:100%;padding:calc(var(--st) + 12px) max(14px,var(--sr)) calc(var(--sb) + 18px) 14px}
+  .flow svg{max-height:calc(100vh - 40px);margin:0 auto}
+  .tile{min-height:0;padding:12px 13px 13px} .tile .val{font-size:26px;margin-top:6px}
+}
+
+/* Duo open and held sideways, iPad, computer: live view on the left half, history and details on the right half */
+html.dock body{width:var(--split-l)}
+html.dock .hero{height:calc(var(--st) + clamp(170px,30vh,330px));min-height:0}
+html.dock .head{bottom:12px} html.dock .head h1{font-size:28px} html.dock .head p{font-size:15px;margin-top:3px}
+html.dock .wx .t{font-size:40px}
+html.dock main{max-width:none;padding:0 14px calc(var(--sb) + 18px) max(14px,var(--sl))}
+html.dock .flow svg{max-height:clamp(150px,28vh,300px);margin:0 auto}
+html.dock .tile{min-height:0;padding:12px 13px 13px} html.dock .tile .val{font-size:27px;margin-top:6px}
+html.dock #hcard{display:none}
+
+/* half-folded: keep everything off the crease (only where Safari reports the fold) */
+@media (horizontal-viewport-segments:2){:root{--split-l:env(viewport-segment-right 0 0,50%);--split-r:env(viewport-segment-left 1 0,50%)}}
+@media (vertical-viewport-segments:2){
+  .hero{position:relative;height:env(viewport-segment-bottom 0 0,50vh);min-height:0}
+  main{padding-top:calc(env(viewport-segment-top 0 1,0px) - env(viewport-segment-bottom 0 0,0px) + 12px)}
+}
 </style>
+<script>
+/* which layout: the open Duo held sideways (and iPads, computers) shows two panes */
+(function(){try{var m=window.__dockMQ=matchMedia('(min-width:860px) and (min-height:521px) and (min-aspect-ratio:5/4)');
+  var f=function(){document.documentElement.classList.toggle('dock',m.matches)};f();
+  if(m.addEventListener)m.addEventListener('change',f);else m.addListener(f)}catch(e){}})();
+</script>
 </head>
 <body>
 <section class="hero">
@@ -373,9 +433,14 @@ function startScene(){
     SCN.setWeather(WX);im.src='img/plate-1920.jpg';
   }catch(e){SCN=null}
 }
+/* keep the live scene covering the photo area whatever its shape (wide on the open Duo, tall when sideways) */
+function coverGL(){var h=document.querySelector('.hero'),c=$('gl'),W=h.clientWidth,H=h.clientHeight;if(!W||!H)return;
+  var w=Math.max(W,H*16/9);c.style.width=Math.round(w)+'px';c.style.height=Math.round(w*9/16)+'px'}
+coverGL();window.addEventListener('resize',coverGL);
+try{new ResizeObserver(coverGL).observe(document.querySelector('.hero'))}catch(e){}
 startScene();render();connect();
 })();
 </script>
-<script src="more.js?v=3"></script>
+<script src="more.js?v=4"></script>
 </body>
 </html>

@@ -18,10 +18,11 @@ const C = {
   solar: new Color('#ffd24a'), batt: new Color('#3fe08a'), home: new Color('#56b6ff'), grid: new Color('#9aa3ae'), gen: new Color('#ff9f43'),
   ink: new Color('#ffffff'), ink2: new Color('#ffffff', 0.72), ink3: new Color('#ffffff', 0.48), track: new Color('#ffffff', 0.12)
 }
-// widget width in points for this iPhone (medium and large share it; small is a bit under half)
+// widget width in points for this iPhone (medium and large share it; small is a bit under half).
+// Screens wider than any slab iPhone (iPhone Duo, iPad) have no published widget sizes, so they get the narrowest layout, which nothing cuts off.
 function widgetWidth (fam) {
   let sw = 390; try { const z = Device.screenSize(); sw = Math.min(z.width, z.height) } catch (e) { }
-  const m = sw >= 428 ? 364 : sw >= 414 ? 360 : sw >= 400 ? 348 : sw >= 390 ? 338 : 329
+  const m = sw > 440 ? 329 : sw >= 428 ? 364 : sw >= 414 ? 360 : sw >= 400 ? 348 : sw >= 390 ? 338 : 329
   return fam === 'small' ? Math.round(m * 0.468) : m
 }
 const OPTIONS = { small: ['overview', 'battery', 'solar', 'grid'], medium: ['overview', 'today', 'chart'], large: ['dashboard'] }

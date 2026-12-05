@@ -5,7 +5,7 @@
 .tile:active,#hcard .hc:active{transform:scale(.97);background:rgba(255,255,255,.11)}
 .tile::after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;border-right:2px solid rgba(255,255,255,.32);border-top:2px solid rgba(255,255,255,.32);transform:rotate(45deg)}
 .nd:active circle.ring{fill:#1d2531}
-html.lock,html.lock body{overflow:hidden}
+html.lock:not(.dock),html.lock:not(.dock) body{overflow:hidden}
 
 /* main-page history card */
 #hcard .hc{margin-top:12px;border-radius:22px;background:linear-gradient(135deg,rgba(255,210,74,.10),rgba(86,182,255,.08) 60%,rgba(63,224,138,.07));border:1px solid var(--line);padding:15px 15px 13px;transition:transform .16s ease}
@@ -131,3 +131,29 @@ html.lock,html.lock body{overflow:hidden}
 .kpi b small{font-size:12px;font-weight:500;color:var(--ink-2);margin-left:2px}
 .kpi p{font-size:11.5px;color:var(--ink-3);margin-top:1px}
 @media (max-width:370px){.big{font-size:40px}.kv div b{font-size:17px}.kpi b{font-size:16px}}
+
+/* wide screens (the open iPhone Duo, iPad): history cards in two columns */
+.hv-b{container-type:inline-size}
+@container (min-width:620px){
+  .hv-b .in{max-width:980px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:stretch;grid-auto-flow:row dense}
+  .hv-b .in>div{display:flex;flex-direction:column;min-width:0}
+  .hv-b .in>div>.cd{flex:1}
+  .hv-b .in>[data-k=ban],.hv-b .in>[data-k=empty],.hv-b .in>[data-k=top],.hv-b .in>[data-k=main],.hv-b .in>[data-k=foot]{grid-column:1/-1}
+  /* pair cards of similar height: energy flow with solar, battery with grid hours, savings with highlights */
+  .hv-b .in>[data-k=ban]{order:0} .hv-b .in>[data-k=top]{order:1} .hv-b .in>[data-k=flow]{order:2} .hv-b .in>[data-k=solar]{order:3}
+  .hv-b .in>[data-k=main]{order:4} .hv-b .in>[data-k=batt]{order:5} .hv-b .in>[data-k=avail]{order:6} .hv-b .in>[data-k=money]{order:7}
+  .hv-b .in>[data-k=rec]{order:8} .hv-b .in>[data-k=foot]{order:9}
+}
+@media (min-width:600px){.hv-top .in{max-width:980px}}
+
+/* the open Duo held sideways: history fills the right half, details slide in over it */
+html.dock .hv{left:var(--split-r);transform:none;visibility:visible;z-index:5;border-left:1px solid var(--line);transition:none}
+html.dock .hv .back{display:none}
+html.dock .hv-row h2{padding-left:4px}
+html.dock .ov{left:var(--split-r);z-index:32;background:transparent}
+html.dock .ds{height:100%;max-width:none;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.12);transform:translateX(105%);box-shadow:-12px 0 40px rgba(0,0,0,.4)}
+html.dock .ov.on .ds{transform:none}
+html.dock .grab{display:none}
+html.dock .ds-h{padding-top:calc(var(--st) + 14px)}
+html.dock .ds-b{padding-right:max(14px,var(--sr))}
+html.dock .hv-top,html.dock .hv-b .in{padding-right:max(14px,var(--sr))}
