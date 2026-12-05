@@ -433,7 +433,9 @@ function crop(aspect, t) {
   const slackX = Math.min(focusX - w / 2, 1 - w / 2 - focusX, 0.08);
   const cx = focusX + MOTION.pan * Math.max(0, slackX) * 0.8 * Math.sin(t * 2 * Math.PI / (MOTION.period * 1.37));
   x0 = clamp(cx - w / 2, 0, 1 - w);
-  const hzFrac = aspect >= A0 ? 0.6 : aspect >= 1 ? 0.58 : 0.6;
+  // short, wide bands (Duo closed, split view, the docked pane): lift the horizon so the sea and city clear the headline
+  const wide = clamp((aspect - 1.7) / 0.3, 0, 1);
+  const hzFrac = aspect >= A0 ? 0.6 - 0.08 * wide : aspect >= 1 ? 0.58 : 0.6;
   y0 = clamp(GEO.horizon - hzFrac * h + MOTION.pan * 0.006 * Math.sin(t * 2 * Math.PI / (MOTION.period * 0.83)), 0, 1 - h);
   return [x0, y0, w, h];
 }
@@ -565,6 +567,10 @@ function frame(now) {
       api.scale = scale; if (OPT.onPerf && (++rounds <= 6 || rounds % 40 === 0)) OPT.onPerf(api.info()); } }
 }
 api.frame = (now) => { if (ready) draw(now == null ? performance.now() : now); };
+// folding, unfolding or turning the phone: resize the picture at once (the loop only re-checks the size once a second)
+function refit() { if (!ready || api.failed || !api.running) return; const a = cw, b = chh; fit(); if (cw !== a || chh !== b) draw(performance.now()); }
+try { if (window.ResizeObserver) new ResizeObserver(refit).observe(canvas); } catch (e) {}
+window.addEventListener('resize', refit);
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); api.running = false; api.failed = true; if (OPT.onFail) OPT.onFail('graphics context lost'); });
 let retryable = false, retries = 0;
 function fail(msg) { api.failed = true; api.running = false; retryable = true; if (OPT.onFail) OPT.onFail(msg); }

@@ -105,7 +105,7 @@ main{padding:0 14px calc(var(--sb) + 24px);max-width:640px;margin:0 auto}
 
 /* short, wide phone screens (Duo closed, split view, small iPhones): a shorter photo so the live numbers are on the first screen */
 @media (max-width:599px) and (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1){
-  .hero{height:calc(var(--st) + max(190px,34vh));min-height:0}
+  .hero{height:calc(var(--st) + max(190px,34vh));min-height:0} .hero img{object-position:58% 60%}
   .wx .t{font-size:38px} .wx svg{width:32px;height:32px} .wx .c{font-size:13px}
   .head{bottom:12px} .head h1{font-size:27px} .head p{font-size:14.5px;margin-top:3px}
   .flow svg{max-height:min(220px,34vh);margin:0 auto}
@@ -114,7 +114,7 @@ main{padding:0 14px calc(var(--sb) + 24px);max-width:640px;margin:0 auto}
 
 /* Duo open and upright, iPad portrait: photo on top, diagram and boxes side by side */
 @media (min-width:600px) and (max-aspect-ratio:5/4){
-  .hero{height:calc(var(--st) + min(42vh,560px));min-height:320px}
+  .hero{height:calc(var(--st) + min(42vh,560px));min-height:320px} .hero img{object-position:58% 52%}
   .head h1{font-size:36px} .head p{font-size:17px}
   main{max-width:880px;padding:0 18px calc(var(--sb) + 24px);display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:stretch}
   main>.banner,main>#hcard,main>.foot{grid-column:1/-1}
@@ -135,7 +135,7 @@ main{padding:0 14px calc(var(--sb) + 24px);max-width:640px;margin:0 auto}
 
 /* Duo open and held sideways, iPad, computer: live view on the left half, history and details on the right half */
 html.dock body{width:var(--split-l)}
-html.dock .hero{height:calc(var(--st) + clamp(170px,30vh,330px));min-height:0}
+html.dock .hero{height:calc(var(--st) + clamp(170px,30vh,330px));min-height:0} html.dock .hero img{object-position:58% 58%}
 html.dock .head{bottom:12px} html.dock .head h1{font-size:28px} html.dock .head p{font-size:15px;margin-top:3px}
 html.dock .wx .t{font-size:40px}
 html.dock main{max-width:none;padding:0 14px calc(var(--sb) + 18px) max(14px,var(--sl))}
@@ -191,7 +191,7 @@ html.dock #hcard{display:none}
   <div class="btns"><button class="btn" id="bCancel">Cancel</button><button class="btn pri" id="bSave">Connect</button></div>
 </div></div>
 <script src="mqtt.min.js"></script>
-<script src="view.js?v=1"></script>
+<script src="view.js?v=2"></script>
 <script>
 (function(){
 'use strict';
