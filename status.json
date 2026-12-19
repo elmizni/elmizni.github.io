@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "run": 1797690109844,
+ "ok": true,
+ "steps": {
+  "days": "ok 0 (from hours: 131)",
+  "months": "ok 0 (from days: 5)",
+  "socDays": "ok 0 (from hours: 131)",
+  "soc15": "ok 738",
+  "gridVoltage": "ok 738",
+  "forecast": "ok 48",
+  "2026-12": "ok 449"
+ },
+ "kf": "f0f912bd",
+ "gen": 1797690111064,
+ "shape": {
+  "days": "array[0]",
+  "months": "array[0]",
+  "socDays": "array[0]",
+  "hours": "{Gb:[412x2] Gc:[446x2] Bc:[436x2] Pc:[203x2] Pb:[178x2] Pg:[67x2] Bg:[35x2] gc:[10x2] kwh:[449x2]} totals:Gb,Gc,Bc,Pc,Pb,Pg,Bg,gc,kwh"
+ },
+ "months": [
+  "2025-11",
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "took": 13581
+}
